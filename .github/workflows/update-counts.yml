@@ -1,0 +1,36 @@
+name: 更新合輯部數
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 向 YouTube 查詢部數
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+        run: python3 scripts/update_counts.py
+
+      - name: 有變動就存檔
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet counts.json; then
+            echo "部數沒有變動，不需要更新。"
+          else
+            git add counts.json
+            git commit -m "更新合輯部數"
+            git push
+          fi
+
+      - name: 要求 GitHub Pages 重新發布
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

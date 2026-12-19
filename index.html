@@ -1318,6 +1318,9 @@ if(STILL)cam=tgt.slice();
 // 首頁長按不要進入選字／跳出選單（會打斷按住滑動的選擇）
 ["selectstart","dragstart"].forEach(function(n){$("#v-home").addEventListener(n,function(e){e.preventDefault()})});
 addEventListener("contextmenu",function(e){if(cur==="home"&&matchMedia("(pointer:coarse)").matches)e.preventDefault()});
+
+// ===== 合輯部數：讀取 counts.json（由 GitHub「Run workflow」更新；讀不到就用上面寫死的數字）=====
+fetch("counts.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(c){if(!c)return;var ch=false;WORKS.forEach(function(w){if(w.pl&&typeof c[w.pl]==="number"&&c[w.pl]>0&&c[w.pl]!==w.n){w.n=c[w.pl];ch=true}});if(ch){try{render()}catch(e){}}}).catch(function(){});
 </script><script>
 (function(){function fit(){var w=innerWidth,h=innerHeight;if(w<=h){document.documentElement.style.removeProperty("--ws");return}
 var u=Math.min(w/1920,h/1080),s=Math.min(.94*h/(910*u),(w-200)/(1735*u),1.15);s=Math.max(1,s);document.documentElement.style.setProperty("--ws",s.toFixed(4))}
