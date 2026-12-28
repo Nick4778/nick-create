@@ -739,6 +739,17 @@ function view(v,src){if(v==="photo")initPhotos();var pv=cur;closeW();lbClose();i
  var hu=STILL?undefined:(v==="home"?location.pathname+location.search:"#"+v);if(src!=="pop"){if(src==="init"||v===pv)history.replaceState({v:v},"",hu);else history.pushState({v:v},"",hu)}
  document.querySelectorAll(".view.page").forEach(function(e){e.scrollTop=0});aboutOff();navY=0;setP();camTo(v)}
 document.querySelectorAll(".nav .s[data-v]").forEach(function(b){b.onclick=function(){if(b.dataset.v==="works"){ab="all";sortR=null}view(b.dataset.v)}});
+// 手機：左右滑動切換頁面（關於我 / 影音作品 / 攝影集 / 合作聯絡；首頁不參與、不循環）
+(function(){var ORD=["about","works","photo","contact"],CO=matchMedia("(pointer:coarse)"),sx=0,sy=0,st=0,ok=false;
+ function hs(el){while(el&&el!==document.body&&el.nodeType===1){var c=getComputedStyle(el),ox=c.overflowX;if((ox==="auto"||ox==="scroll")&&el.scrollWidth>el.clientWidth+2)return true;el=el.parentElement}return false}
+ function blocked(t){return!!(t.closest&&t.closest("#slot,#lever,#catw.open,.lb,.zl,.kl,.pills,.catl,.rail"))||hs(t)}
+ addEventListener("touchstart",function(e){ok=false;if(!CO.matches||e.touches.length!==1||ORD.indexOf(cur)<0||lbOpen()||klOn||zmOn)return;var t=e.touches[0];if(t.clientX<24||t.clientX>innerWidth-24)return;if(blocked(e.target))return;ok=true;sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
+ addEventListener("touchmove",function(e){if(e.touches.length>1)ok=false},{passive:true});
+ addEventListener("touchcancel",function(){ok=false},{passive:true});
+ addEventListener("touchend",function(e){if(!ok)return;ok=false;if(lbOpen()||klOn||zmOn)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+  if(Math.abs(dx)<innerWidth*.25||Math.abs(dx)<1.5*Math.abs(dy)||Date.now()-st>1500)return;
+  var i=ORD.indexOf(cur)+(dx<0?1:-1);if(i<0||i>=ORD.length)return;var v=ORD[i];if(v==="works"){ab="all";sortR=null}view(v)},{passive:true});
+})();
 function setP(){var e=$("#v-about"),m=e.scrollHeight-e.clientHeight;document.body.style.setProperty("--p",m>0?Math.min(1,e.scrollTop/(m*.8)):0);revealAbout()}
 // 關於我：學歷／經歷隨向下滑依序淡入（每條只淡入一次）
 function revealAbout(){var e=$("#v-about"),m=e.scrollHeight-e.clientHeight,tall=!matchMedia("(max-aspect-ratio:1/1)").matches&&innerHeight*1920/innerWidth>=1320;
