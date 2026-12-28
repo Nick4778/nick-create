@@ -25,9 +25,16 @@ html,body{height:100%;overflow:hidden;background:var(--k)}
 body{font-family:var(--yh);color:var(--tx);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 ul{list-style:none}
-#gl{position:fixed;inset:0;width:100%;height:100%;display:block;transition:filter .7s,transform .7s;transform:scale(1)}
-#bgf{position:fixed;inset:0;background:var(--k) center/cover;display:none}
-body.nogl #gl{display:none}body.nogl #bgf{display:block}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;transition:filter .7s,transform .7s,opacity .6s;transform:scale(1)}
+#bgf{position:fixed;inset:0;background:var(--k) center/cover;display:block;opacity:1;transition:opacity .6s,visibility 0s .6s}
+@media (min-aspect-ratio:1001/1000){#bgf{background-image:url(fallback/home-l.jpg)}}
+@media (min-aspect-ratio:1001/1000) and (prefers-color-scheme:dark){#bgf{background-image:url(fallback/home-d.jpg)}}
+@media (max-aspect-ratio:1/1){#bgf{background-image:url(fallback/home-l-m.jpg)}}
+@media (max-aspect-ratio:1/1) and (prefers-color-scheme:dark){#bgf{background-image:url(fallback/home-d-m.jpg)}}
+body.ready:not(.nogl) #bgf{opacity:0;visibility:hidden}
+body.nogl #gl{display:none}body.nogl #bgf{display:block;opacity:1;visibility:visible;transition:none}
+body:not(.ready):not(.nogl) #gl{opacity:0}
+body.v-works:not(.ready):not(.nogl) #bgf,body.v-photo:not(.ready):not(.nogl) #bgf,body.v-contact:not(.ready):not(.nogl) #bgf{background-image:none!important}
 #sc{position:fixed;inset:0;pointer-events:none;transition:background .6s,opacity .6s;opacity:0}
 body.v-about #gl{filter:none}
 body.v-works #gl,body.v-photo #gl{filter:blur(calc(8*var(--u)));transform:scale(1.03)}
@@ -552,7 +559,7 @@ img,video{-webkit-user-drag:none;-webkit-touch-callout:none}
 @media (max-aspect-ratio:1/1){.pc.bad:after{font-size:calc(28*var(--u))}}
 #kc{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
 </style>
-</head><body class="v-home"><canvas id="gl"></canvas><div id="bgf"></div><div id="sc"></div>
+<link rel="preload" as="image" href="fallback/home-l-m.jpg" media="(max-aspect-ratio:1/1) and (prefers-color-scheme:light)"><link rel="preload" as="image" href="fallback/home-l.jpg" media="(min-aspect-ratio:1001/1000) and (prefers-color-scheme:light)"><link rel="preload" as="image" href="fallback/home-d-m.jpg" media="(max-aspect-ratio:1/1) and (prefers-color-scheme:dark)"><link rel="preload" as="image" href="fallback/home-d.jpg" media="(min-aspect-ratio:1001/1000) and (prefers-color-scheme:dark)"></head><body class="v-home"><canvas id="gl"></canvas><div id="bgf"></div><div id="sc"></div>
 <header class="nav" id="nav"><button class="s id on" data-v="home">@Nick_Lin</button><button class="s" data-v="about">關於我</button><button class="s" data-v="works">影音作品</button><button class="s" data-v="photo">攝影集</button><button class="s" data-v="contact">合作聯絡</button><span class="fill"></span><button class="tog" id="tog" role="switch" aria-checked="false" aria-label="切換亮暗主題"><i></i></button></header>
 
 <section class="view home" id="v-home" aria-label="首頁">
@@ -1204,7 +1211,8 @@ var LYR=[{"n":"room","s":"scene/light-room.webp","r":[0,0,1,1],"m":1,"d":[0,0],"
 (function(){
  var cv=$("#gl");gl=cv.getContext("webgl",{antialias:false,alpha:false});
  var fbOn=false;
- function goFB(){if(fbOn)return;fbOn=true;document.body.classList.add("nogl");var f=$("#bgf"),mq=matchMedia("(max-aspect-ratio:1/1)");function fb(){f.style.backgroundImage="url(fallback/home-"+(dark?"d":"l")+(mq.matches?"-m":"")+".jpg)"}fb();$("#tog").addEventListener("click",fb);addEventListener("resize",fb);if(sysq.addEventListener)sysq.addEventListener("change",fb)}
+ var bgf=$("#bgf"),mq0=matchMedia("(max-aspect-ratio:1/1)");function fb(){bgf.style.backgroundImage="url(fallback/home-"+(dark?"d":"l")+(mq0.matches?"-m":"")+".jpg)"}fb();$("#tog").addEventListener("click",fb);addEventListener("resize",fb);if(sysq.addEventListener)sysq.addEventListener("change",fb);
+ function goFB(){if(fbOn)return;fbOn=true;document.body.classList.add("nogl")}
  if(!gl){goFB();return}
  cv.addEventListener("webglcontextlost",function(e){e.preventDefault();goFB()});
  function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(o));return o}
@@ -1237,13 +1245,14 @@ var LYR=[{"n":"room","s":"scene/light-room.webp","r":[0,0,1,1],"m":1,"d":[0,0],"
  var UD={},UL={};
  gl.useProgram(pL);["uRes","uImg","uC","uM","uPiv","uOff","uZ","uDz","uStr","uA","uSc","uMul","uCl","uRect","uDep","uQ"].forEach(function(n){UL[n]=gl.getUniformLocation(pL,n)});
  gl.uniform1i(gl.getUniformLocation(pL,"tx"),4);
- var need=LYR.length+LYRD.length,ready=0;
- function done(){ready++;if(ready===need){window.__ready=1;document.body.classList.add("ready")}}
- function tex(unit,src,pm,cb,n){n=n||0;var im=new Image();im.onerror=function(){if(n<2)setTimeout(function(){tex(unit,src,pm,cb,n+1)},700*(n+1));else goFB()};im.onload=function(){var t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
+ var initD=dark?1:0,SA=dark?LYRD:LYR,SB=dark?LYR:LYRD,need=SA.length,ready=0,got2=0,sec2=false,sec2Fail=false;
+ function loadB(){SB.forEach(function(L){tex(4,L.s,true,function(t){L.t=t},2)})}
+ function done(g){if(g===2){if(++got2===SB.length)sec2=true;return}ready++;if(ready===need){window.__ready=1;document.body.classList.add("ready");setTimeout(loadB,1200)}}
+ function tex(unit,src,pm,cb,g,n){n=n||0;var im=new Image();im.onerror=function(){if(n<2)setTimeout(function(){tex(unit,src,pm,cb,g,n+1)},700*(n+1));else if(g===2)sec2Fail=true;else goFB()};im.onload=function(){var t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,pm);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  cb&&cb(t);done()};im.src=src+(n?"?r="+n:"")}
- LYR.concat(LYRD).forEach(function(L){tex(4,L.s,true,function(t){L.t=t})});
+  cb&&cb(t);done(g)};im.src=src+(n?"?r="+n:"")}
+ SA.forEach(function(L){tex(4,L.s,true,function(t){L.t=t},1)});
  function size(){var d=Math.min(devicePixelRatio||1,1.5),w=Math.round(innerWidth*d),h=Math.round((updVH(),VH)*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h)}
  addEventListener("resize",size);size();
  var touch=!matchMedia("(pointer:fine)").matches;
@@ -1275,7 +1284,7 @@ var LYR=[{"n":"room","s":"scene/light-room.webp","r":[0,0,1,1],"m":1,"d":[0,0],"
   var wOn=typeof wheelEl!=="undefined"&&wheelEl&&wheelEl.classList.contains("open"),wT=wOn?((touch||mq.matches)?0:.3):1;wf=(typeof wf==="number"?wf:1);wf+=(wT-wf)*(STILL?1:.04);var sT=cur==="home"?.05*wf:0;cStr+=(sT-cStr)*(STILL?1:.08);
   var pT=(cur==="home"||cur==="about")?1:0;cPer+=(pT-cPer)*(STILL?1:.1);
   if(STILL){mx=0;my=0}
-  cmx+=(mx-cmx)*.06;cmy+=(my-cmy)*.06;cD+=(tDark-cD)*(STILL?1:.08);
+  cmx+=(mx-cmx)*.06;cmy+=(my-cmy)*.06;if(sec2Fail&&tDark!==initD)goFB();cD+=(((sec2||tDark===initD)?tDark:initD)-cD)*(STILL?1:.08);
   // 離開：人走向畫面左前方
   var dt=Math.min(.05,(now-(frame.l||now))/1000);frame.l=now;
   if(STILL){for(var oi=0;oi<5;oi++)OA[oi]=oi===OT?1:0}else if(OT<0){for(var oi=0;oi<5;oi++)OA[oi]=Math.max(0,OA[oi]-dt/.15)}else{OA[OT]=Math.min(1,OA[OT]+dt/.2);if(OA[OT]>=.6){for(var oi=0;oi<5;oi++)if(oi!==OT)OA[oi]=Math.max(0,OA[oi]-dt/.12)}}
