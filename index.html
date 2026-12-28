@@ -737,9 +737,10 @@ function view(v,src){if(v==="photo")initPhotos();var pv=cur;closeW();lbClose();i
 document.querySelectorAll(".nav .s[data-v]").forEach(function(b){b.onclick=function(){if(b.dataset.v==="works"){ab="all";sortR=null}view(b.dataset.v)}});
 function setP(){var e=$("#v-about"),m=e.scrollHeight-e.clientHeight;document.body.style.setProperty("--p",m>0?Math.min(1,e.scrollTop/(m*.8)):0);revealAbout()}
 // 關於我：學歷／經歷隨向下滑依序淡入（每條只淡入一次）
-function revealAbout(){var e=$("#v-about"),m=e.scrollHeight-e.clientHeight,items=[].slice.call(document.querySelectorAll("#exp li")),p=m>40?e.scrollTop/m:1,tall=!matchMedia("(max-aspect-ratio:1/1)").matches&&innerHeight*1920/innerWidth>=1320;
- items.forEach(function(el,i){if(el.classList.contains("in"))return;if(tall||p>=(m>40?.1+i*.15:0))el.classList.add("in")});
- if(e.offsetHeight)[].slice.call(document.querySelectorAll("#expc li,#expb li")).forEach(function(el){if(el.classList.contains("in"))return;if(m<=40||tall||el.getBoundingClientRect().top<innerHeight-70)el.classList.add("in")})}
+function revealAbout(){var e=$("#v-about"),m=e.scrollHeight-e.clientHeight,tall=!matchMedia("(max-aspect-ratio:1/1)").matches&&innerHeight*1920/innerWidth>=1320;
+  if(!e.offsetHeight)return;
+  [].slice.call(document.querySelectorAll("#exp li,#expc li,#expb li")).forEach(function(el){if(el.classList.contains("in"))return;if(m<=40||tall||el.getBoundingClientRect().top<innerHeight-70)el.classList.add("in")})}
+var abT;$("#v-about").addEventListener("scroll",function(){clearTimeout(abT);abT=setTimeout(revealAbout,150)});
 addEventListener("resize",revealAbout);
 $("#v-about").addEventListener("scroll",setP);
 // 導覽列：往下捲收合、往上捲展開
